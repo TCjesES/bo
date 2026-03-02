@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elena & Mateo | Nuestra Boda</title>
+    
+    <!-- Preconexión para fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Fuentes Elegantes -->
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Montserrat:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (Vía CDN para mantener un solo archivo sin dependencias locales complejas) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FDFCF0',
+                        onyx: '#2C3539',
+                        champagne: '#C5A059',
+                        'champagne-light': '#D4B881',
+                    },
+                    fontFamily: {
+                        names: ['"Alex Brush"', 'cursive'],
+                        titles: ['"Playfair Display"', 'serif'],
+                        body: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- CSS Personalizado para Animaciones y Ajustes Específicos -->
+    <style>
+        body {
+            background-color: #FDFCF0; /* Ivory */
+            color: #2C3539; /* Onyx */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Utilidades para esconder la barra de scroll pero mantener funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Clases base para la animación Intersection Observer */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: opacity, transform;
+        }
+
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Retrasos escalonados para elementos agrupados */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Separador decorativo elegante */
+        .divider-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .divider-ornament::before,
+        .divider-ornament::after {
+            content: '';
+            height: 1px;
+            width: 60px;
+            background-color: #C5A059; /* Champagne */
+            opacity: 0.5;
+        }
+        .divider-ornament span {
+            margin: 0 15px;
+            color: #C5A059;
+            font-size: 0.8rem;
+        }
+
+        /* Estilo para botones interactivos (touch target amplio) */
+        .btn-luxury {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px; /* Touch target optimizado */
+            min-width: 48px;
+            padding: 0.75rem 2.5rem;
+            background-color: transparent;
+            color: #2C3539;
+            border: 1px solid #C5A059;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.85rem;
+            font-weight: 400;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+        .btn-luxury:hover {
+            background-color: #C5A059;
+            color: #FDFCF0;
+            box-shadow: 0 10px 25px -5px rgba(197, 160, 89, 0.3);
+        }
+        
+        .btn-luxury-solid {
+            background-color: #C5A059;
+            color: #FDFCF0;
+            border: 1px solid #C5A059;
+        }
+        .btn-luxury-solid:hover {
+            background-color: #onyx;
+            border-color: #onyx;
+            color: #FDFCF0;
+            box-shadow: 0 10px 25px -5px rgba(44, 53, 57, 0.3);
+        }
+    </style>
+</head>
+<body class="font-body selection:bg-champagne selection:text-ivory">
+
+    <!-- BOTÓN DE MÚSICA -->
+    <audio id="bgMusic" loop>
+        <!-- Enlace en formato MP3 100% compatible con todos los navegadores, incluido Safari/iOS -->
+        <source src="https://www.mfiles.co.uk/mp3-downloads/pachelbel-canon-in-d.mp3" type="audio/mpeg">
+    </audio>
+    <button id="musicToggleBtn" onclick="toggleMusic()" class="fixed bottom-6 right-6 z-50 bg-champagne text-ivory rounded-full p-4 shadow-xl hover:bg-onyx transition-colors duration-300">
+        <!-- Icono de Música -->
+        <svg id="musicIcon" class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+        </svg>
+    </button>
+
+    <!-- 1. HERO SECTION (Portada) -->
+    <header class="relative min-h-[100svh] w-full flex flex-col items-center justify-center overflow-hidden">
+        <!-- Imagen de fondo con overlay elegante -->
+        <div class="absolute inset-0 z-0">
+            <!-- Usamos una imagen genérica elegante de una boda/flores de Unsplash -->
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&q=80&w=2070" 
+                 alt="Fondo de boda" 
+                 class="w-full h-full object-cover object-center" />
+            <!-- Overlay oscuro para resaltar el texto -->
+            <div class="absolute inset-0 bg-onyx/40 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-onyx/20 via-transparent to-ivory"></div>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center text-center px-6 animate-on-scroll">
+            <span class="font-body uppercase tracking-[0.3em] text-ivory/90 text-sm mb-6 drop-shadow-md">
+                Con la bendición de Dios y nuestros padres
+            </span>
+            
+            <h1 class="font-names text-7xl md:text-9xl lg:text-[10rem] text-champagne drop-shadow-lg leading-none mb-4">
+                Elena & Mateo
+            </h1>
+            
+            <div class="divider-ornament w-full my-6 opacity-80">
+                <span class="text-ivory">✦</span>
+            </div>
+
+            <p class="font-titles text-2xl md:text-4xl text-ivory mb-8 drop-shadow-md tracking-wider">
+                15 . 11 . 2026
+            </p>
+
+            <!-- CUENTA REGRESIVA -->
+            <div id="countdown" class="flex gap-4 md:gap-8 text-ivory mb-8 text-center drop-shadow-md">
+                <div class="flex flex-col items-center">
+                    <span id="cd-days" class="font-titles text-3xl md:text-5xl text-champagne">00</span>
+                    <span class="font-body text-xs uppercase tracking-widest mt-1">Días</span>
+                </div>
+                <div class="text-2xl text-champagne font-titles mt-2">:</div>
+                <div class="flex flex-col items-center">
+                    <span id="cd-hours" class="font-titles text-3xl md:text-5xl text-champagne">00</span>
+                    <span class="font-body text-xs uppercase tracking-widest mt-1">Hrs</span>
+                </div>
+                <div class="text-2xl text-champagne font-titles mt-2">:</div>
+                <div class="flex flex-col items-center">
+                    <span id="cd-minutes" class="font-titles text-3xl md:text-5xl text-champagne">00</span>
+                    <span class="font-body text-xs uppercase tracking-widest mt-1">Min</span>
+                </div>
+                <div class="text-2xl text-champagne font-titles mt-2">:</div>
+                <div class="flex flex-col items-center">
+                    <span id="cd-seconds" class="font-titles text-3xl md:text-5xl text-champagne">00</span>
+                    <span class="font-body text-xs uppercase tracking-widest mt-1">Seg</span>
+                </div>
+            </div>
+
+            <p class="font-titles italic text-lg md:text-xl text-ivory/90 max-w-lg leading-relaxed drop-shadow-md">
+                "El amor no se mira, se siente, y aún más cuando ella está junto a ti."
+            </p>
+        </div>
+
+        <!-- Indicador de Scroll -->
+        <div class="absolute bottom-10 z-10 animate-bounce flex flex-col items-center opacity-70">
+            <span class="font-body text-xs uppercase tracking-widest text-ivory mb-2">Descubrir</span>
+            <svg class="w-5 h-5 text-ivory" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. DETALLES DE LA CEREMONIA Y RECEPCIÓN -->
+        <section class="py-24 md:py-32 px-6 max-w-6xl mx-auto relative z-10 bg-ivory">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="font-titles text-4xl md:text-5xl text-onyx mb-4">Dónde & Cuándo</h2>
+                <div class="w-16 h-px bg-champagne mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+                <!-- Tarjeta Ceremonia -->
+                <div class="flex flex-col items-center text-center p-8 border border-champagne/30 bg-white/50 backdrop-blur-sm shadow-sm animate-on-scroll delay-100">
+                    <svg class="w-10 h-10 text-champagne mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path>
+                    </svg>
+                    <h3 class="font-titles text-2xl mb-2 text-onyx">Ceremonia Religiosa</h3>
+                    <p class="font-body text-champagne font-medium tracking-widest text-sm mb-4">4:00 PM</p>
+                    <p class="font-body text-onyx/80 text-sm leading-relaxed mb-8 max-w-xs">
+                        Parroquia de San Pedro Apóstol<br>
+                        Calle Principal #123, Centro Histórico<br>
+                        Ciudad Mágica
+                    </p>
+                    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="btn-luxury mt-auto">
+                        Ver en el Mapa
+                    </a>
+                </div>
+
+                <!-- Tarjeta Recepción -->
+                <div class="flex flex-col items-center text-center p-8 border border-champagne/30 bg-white/50 backdrop-blur-sm shadow-sm animate-on-scroll delay-200">
+                    <svg class="w-10 h-10 text-champagne mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18zm-3-9v-2a2 2 0 00-2-2H8a2 2 0 00-2 2v2h12z"></path>
+                    </svg>
+                    <h3 class="font-titles text-2xl mb-2 text-onyx">Recepción</h3>
+                    <p class="font-body text-champagne font-medium tracking-widest text-sm mb-4">6:30 PM</p>
+                    <p class="font-body text-onyx/80 text-sm leading-relaxed mb-8 max-w-xs">
+                        Hacienda Los Arcángeles<br>
+                        Camino Real Km 5, Valle de los Sueños<br>
+                        Ciudad Mágica
+                    </p>
+                    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="btn-luxury mt-auto">
+                        Ver en el Mapa
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CÓDIGO DE VESTIMENTA -->
+        <section class="py-20 bg-onyx text-ivory text-center px-6 border-y border-champagne/20">
+            <div class="max-w-3xl mx-auto flex flex-col items-center animate-on-scroll">
+                <!-- Ícono minimalista de vestimenta (Corbatín abstracto y vestido usando SVG puro) -->
+                <svg class="w-12 h-12 text-champagne mb-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 10v4h3v7h4v-7h3v-4H7z"/>
+                    <path d="M12 10l-2-6-3 3 5 3"/>
+                    <path d="M12 10l2-6 3 3-5 3"/>
+                </svg>
+                
+                <h2 class="font-titles text-3xl md:text-4xl mb-4 text-champagne">Código de Vestimenta</h2>
+                <p class="font-body text-xl uppercase tracking-[0.2em] mb-4">Etiqueta Rigurosa</p>
+                <p class="font-titles italic text-ivory/70 max-w-md">
+                    "Nos encantaría verte lucir tus mejores galas para esta noche tan especial."
+                </p>
+                <p class="font-body text-xs text-ivory/50 mt-6 uppercase tracking-widest">
+                    (Mujeres: Vestido largo / Hombres: Esmoquin)
+                </p>
+            </div>
+        </section>
+
+        <!-- 3.5 GALERÍA DE FOTOS (Estilo IA) -->
+        <section class="py-24 bg-ivory px-6 max-w-6xl mx-auto text-center border-b border-champagne/20">
+            <div class="animate-on-scroll">
+                <h2 class="font-titles text-4xl md:text-5xl text-onyx mb-4">Nuestro Amor en Imágenes</h2>
+                <div class="w-16 h-px bg-champagne mx-auto mb-12"></div>
+                
+                <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+                    <!-- Colección de fotos estilo IA generativo / Fine Art -->
+                    <div class="break-inside-avoid overflow-hidden rounded-sm shadow-md animate-on-scroll delay-100">
+                        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&q=80&w=800" alt="Novios 1" class="w-full h-auto hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="break-inside-avoid overflow-hidden rounded-sm shadow-md animate-on-scroll delay-200">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800" alt="Novios 2" class="w-full h-auto hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="break-inside-avoid overflow-hidden rounded-sm shadow-md animate-on-scroll delay-300">
+                        <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=800" alt="Novios  3" class="w-full h-auto hover:scale-105 transition-transform duration-700">
+                    </div>
+        
+                    <div class="break-inside-avoid overflow-hidden rounded-sm shadow-md animate-on-scroll delay-200">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=800" alt="Novios  5" class="w-full h-auto hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="break-inside-avoid overflow-hidden rounded-sm shadow-md animate-on-scroll delay-300">
+                        <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&q=80&w=800" alt="Novios  6" class="w-full h-auto hover:scale-105 transition-transform duration-700">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MESA DE REGALOS / LLUVIA DE SOBRES -->
+        <section class="py-24 md:py-32 px-6 max-w-4xl mx-auto text-center bg-ivory">
+            <div class="animate-on-scroll">
+                <h2 class="font-titles text-4xl md:text-5xl text-onyx mb-6">Mesa de Regalos</h2>
+                <p class="font-body text-onyx/80 leading-relaxed max-w-xl mx-auto mb-12">
+                    Nuestra mayor alegría es compartir este día contigo. Si deseas hacernos un obsequio, puedes hacerlo a través de nuestras opciones preparadas con cariño.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                    <a href="#" class="btn-luxury w-full sm:w-auto text-sm">
+                        Liverpool (Mesa: 123456)
+                    </a>
+                    <!-- Botón que abre el modal -->
+                    <button onclick="openModal('bankModal')" class="btn-luxury btn-luxury-solid w-full sm:w-auto text-sm">
+                        Ver Datos Bancarios
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. RSVP -->
+        <section class="py-24 bg-[url('https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=2070')] bg-cover bg-center bg-fixed relative overflow-hidden">
+            <div class="absolute inset-0 bg-ivory/90 backdrop-blur-sm"></div>
+            
+            <div class="relative z-10 max-w-3xl mx-auto px-6 text-center animate-on-scroll">
+                <p class="font-body text-champagne uppercase tracking-[0.2em] text-sm mb-4">Esperamos contar con tu presencia</p>
+                <h2 class="font-titles text-4xl md:text-6xl text-onyx mb-6">Confirma tu Asistencia</h2>
+                
+                <div class="w-16 h-px bg-champagne mx-auto mb-8"></div>
+                
+                <p class="font-body text-onyx/80 mb-10">
+                    Por favor confírmanos tu asistencia antes del<br>
+                    <strong class="font-titles text-xl font-normal mt-2 block">1 de Octubre de 2026</strong>
+                </p>
+                
+                <!-- FORMULARIO DE ASISTENCIA (Sustituye al botón de WhatsApp) -->
+                <div id="rsvp-container" class="max-w-md mx-auto bg-white/50 backdrop-blur-sm p-8 border border-champagne/30 shadow-lg">
+                    <form id="rsvp-form" onsubmit="submitRSVP(event)" class="flex flex-col gap-6 text-left">
+                        <div>
+                            <label for="guest-name" class="block text-xs uppercase tracking-widest text-onyx mb-2">Nombre Completo</label>
+                            <input type="text" id="guest-name" required placeholder="Ej. Familia Pérez" class="w-full bg-transparent border-b border-champagne/50 px-0 py-2 focus:outline-none focus:border-champagne text-onyx font-body transition-colors">
+                        </div>
+                        
+                        <div>
+                            <label for="guest-count" class="block text-xs uppercase tracking-widest text-onyx mb-2">Número de Asistentes</label>
+                            <select id="guest-count" required class="w-full bg-transparent border-b border-champagne/50 px-0 py-2 focus:outline-none focus:border-champagne text-onyx font-body cursor-pointer">
+                                <option value="" disabled selected>Selecciona una opción</option>
+                                <option value="1">1 Persona</option>
+                                <option value="2">2 Personas</option>
+                                <option value="3">3 Personas (Máximo permitido)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-luxury btn-luxury-solid w-full mt-4">
+                            Enviar Confirmación
+                        </button>
+                    </form>
+                    
+                    <!-- Mensaje de Éxito Oculto -->
+                    <div id="rsvp-success" class="hidden text-center py-6">
+                        <svg class="w-12 h-12 text-champagne mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="font-titles text-2xl text-onyx mb-2">¡Gracias por confirmar!</h3>
+                        <p class="font-body text-sm text-onyx/80">Nos llena de alegría saber que nos acompañarás en este día tan especial.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-onyx text-ivory text-center py-12 px-6">
+        <h2 class="font-names text-4xl mb-4 text-champagne opacity-80">E & M</h2>
+        <p class="font-body text-xs tracking-[0.2em] text-ivory/40 uppercase">
+            Gracias por ser parte de nuestra historia
+        </p>
+    </footer>
+
+    <!-- MODAL PARA DATOS BANCARIOS (Oculto por defecto) -->
+    <div id="bankModal" class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300 pointer-events-none">
+        <!-- Overlay oscuro -->
+        <div class="absolute inset-0 bg-onyx/70 backdrop-blur-sm" onclick="closeModal('bankModal')"></div>
+        
+        <!-- Contenedor del Modal -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md bg-ivory p-8 md:p-12 shadow-2xl border border-champagne/40 text-center">
+            
+            <!-- Botón de cierre superior derecho (Touch target generoso) -->
+            <button onclick="closeModal('bankModal')" class="absolute top-4 right-4 p-2 text-onyx/50 hover:text-onyx transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <h3 class="font-titles text-3xl text-onyx mb-2">Datos Bancarios</h3>
+            <div class="w-12 h-px bg-champagne mx-auto mb-6"></div>
+            
+            <div class="font-body text-onyx/80 space-y-4 mb-8">
+                <p>
+                    <span class="block text-xs uppercase tracking-widest text-champagne mb-1">Banco</span>
+                    <strong class="font-titles text-xl">Banco Élite Nacional</strong>
+                </p>
+                <p>
+                    <span class="block text-xs uppercase tracking-widest text-champagne mb-1">Titular</span>
+                    <strong class="font-titles text-lg">Mateo Rivera y/o Elena Silva</strong>
+                </p>
+                <p>
+                    <span class="block text-xs uppercase tracking-widest text-champagne mb-1">Cuenta CLABE</span>
+                    <span class="font-mono text-lg tracking-widest">012 345 6789 0123 4567</span>
+                </p>
+            </div>
+
+            <button onclick="copyToClipboard('012345678901234567')" id="copyBtn" class="btn-luxury w-full text-xs">
+                Copiar Número de CLABE
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: Interacciones, Animaciones y Utilidades -->
+    <script>
+        // 1. Intersection Observer para animaciones elegantes al hacer scroll
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Activa cuando el 15% del elemento es visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        // Opcional: dejar de observar una vez que se muestra
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            const animatableElements = document.querySelectorAll('.animate-on-scroll');
+            animatableElements.forEach(el => observer.observe(el));
+        });
+
+        // 2. Controladores para el Modal de Datos Bancarios
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.remove('pointer-events-none');
+            // Pequeño timeout para permitir que el display:block se aplique antes de cambiar la opacidad
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 10);
+            document.body.style.overflow = 'hidden'; // Evita el scroll del body
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('opacity-0');
+            modal.classList.add('pointer-events-none');
+            // Espera a que termine la transición de CSS antes de ocultarlo con display:none
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = ''; // Restaura el scroll del body
+            
+            // Reinicia el texto del botón de copiar si se cerró
+            const copyBtn = document.getElementById('copyBtn');
+            if(copyBtn) copyBtn.innerText = 'Copiar Número de CLABE';
+        }
+
+        // Cierra el modal si se presiona la tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('bankModal');
+            }
+        });
+
+        // 3. Utilidad para copiar al portapapeles (compatible y sin alerts)
+        function copyToClipboard(text) {
+            const btn = document.getElementById('copyBtn');
+            
+            // Usamos document.execCommand para máxima compatibilidad web/iframe
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            
+            // Escondemos el textarea
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                // Feedback visual elegante (sin alert)
+                btn.innerText = '¡Copiado con éxito!';
+                btn.classList.add('bg-onyx', 'text-ivory', 'border-onyx');
+                
+                setTimeout(() => {
+                    btn.innerText = 'Copiar Número de CLABE';
+                    btn.classList.remove('bg-onyx', 'text-ivory', 'border-onyx');
+                }, 3000);
+            } catch (err) {
+                btn.innerText = 'Error al copiar';
+            }
+            
+            textArea.remove();
+        }
+
+        // 4. Lógica de Reproductor de Música
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicIcon.classList.remove('animate-pulse');
+                // Icono de play (Silenciado)
+                musicIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.633L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>';
+            } else {
+                bgMusic.play();
+                musicIcon.classList.add('animate-pulse');
+                // Icono de música sonando
+                musicIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // 5. Lógica de la Cuenta Regresiva
+        const weddingDate = new Date("Nov 15, 2026 16:00:00").getTime();
+
+        const countdownInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Formatear con ceros a la izquierda
+            document.getElementById("cd-days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("cd-hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("cd-minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("cd-seconds").innerText = seconds.toString().padStart(2, '0');
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                document.getElementById("countdown").innerHTML = "<span class='font-titles text-3xl text-champagne'>¡El gran día ha llegado!</span>";
+            }
+        }, 1000);
+
+        // 6. Lógica del Formulario RSVP
+        function submitRSVP(event) {
+            event.preventDefault(); // Evita recargar la página al enviar
+            
+            const form = document.getElementById('rsvp-form');
+            const successMsg = document.getElementById('rsvp-success');
+            
+            // Animación sencilla de transición
+            form.style.transition = 'opacity 0.3s ease';
+            form.style.opacity = '0';
+            
+            setTimeout(() => {
+                form.style.display = 'none';
+                successMsg.classList.remove('hidden');
+                successMsg.style.opacity = '0';
+                
+                // Efecto de fade in para el mensaje
+                setTimeout(() => {
+                    successMsg.style.transition = 'opacity 0.5s ease';
+                    successMsg.style.opacity = '1';
+                }, 50);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
